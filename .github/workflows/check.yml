@@ -1,0 +1,50 @@
+name: Lean verification
+
+on: [push, pull_request, workflow_dispatch]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: leanprover/lean-action@ba3fdfe5c4476c925da13bf11a005ddb47e47aee # v1.7.1
+        with:
+          auto-config: false
+          build: true
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Install the Comparator sandbox
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq bubblewrap
+          if sysctl -n kernel.apparmor_restrict_unprivileged_userns >/dev/null 2>&1; then
+            sudo sysctl -w kernel.apparmor_restrict_unprivileged_userns=0
+          fi
+      - name: Compare statements and verify proofs
+        run: |
+          comparator_config="$RUNNER_TEMP/quantum-characteristic-comparator.json"
+          python3 - "$comparator_config" "$(lean --print-prefix)" <<'PY'
+          import json
+          import sys
+          from pathlib import Path
+
+          destination, prefix = map(Path, sys.argv[1:])
+          config = json.loads(Path('comparator.json').read_text(encoding='utf-8'))
+          config.pop('enable_nanoda', None)
+          config['external_kernels'] = {
+              'nanoda': [str(prefix / 'bin' / 'nanoda_bin')],
+              'con-ron': [str(prefix / 'bin' / 'con-ron')],
+          }
+          destination.write_text(json.dumps(config), encoding='utf-8')
+          PY
+          lake comparator --config "$comparator_config"

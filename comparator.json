@@ -1,0 +1,19 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "Solution",
+  "theorem_names": [
+    "QuantumCharacteristicIdentities.Palomar.standardNewtonAndCayleyHamilton",
+    "QuantumCharacteristicIdentities.Palomar.genericQuantumCharacteristicIdentities",
+    "QuantumCharacteristicIdentities.Palomar.standard_center_generated",
+    "QuantumCharacteristicIdentities.Palomar.standard_center_polynomial",
+    "QuantumCharacteristicIdentities.Palomar.standard_pbw",
+    "QuantumCharacteristicIdentities.Palomar.standard_no_zero_divisors",
+    "QuantumCharacteristicIdentities.Palomar.standard_localized_center"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Classical.choice",
+    "Quot.sound"
+  ],
+  "enable_nanoda": true
+}
